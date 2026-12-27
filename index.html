@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MultiTab Proxy Launcher</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-card: #111827;
+      --bg-card-2: #161f33;
+      --bg-input: #0d1321;
+      --border: #1f2b45;
+      --border-focus: #38bdf8;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #112240 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 14, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: grid;
+      place-items: center;
+      color: #062119;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .status-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+
+    .pill.active {
+      color: #a7f3d0;
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .pill.active .dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.18));
+      color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title span.meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--border-focus);
+    }
+
+    textarea {
+      min-height: 116px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0d9488);
+      border-color: transparent;
+      color: #04241c;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-cyan {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 0.76rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+
+    .browser-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .browser-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .browser-card.selected {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .browser-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .browser-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .browser-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .browser-pkg {
+      font-size: 0.67rem;
+      color: var(--text-dim);
+      font-family: ui-monospace, monospace;
+      word-break: break-all;
+    }
+
+    .browser-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .notice {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.78rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .notice svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .notice-info {
+      background: rgba(56, 189, 248, 0.09);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box .val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-box .lbl {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .proxy-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .proxy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+    }
+
+    .proxy-item .left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .proxy-idx {
+      background: var(--bg-card-2);
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .proxy-addr {
+      font-family: ui-monospace, monospace;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .proxy-tag {
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      flex-shrink: 0;
+    }
+
+    .tab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .tab-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-card-header {
+      background: var(--bg-card-2);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-card-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tab-card-proxy {
+      font-size: 0.68rem;
+      color: #6ee7b7;
+      font-family: ui-monospace, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tab-viewport {
+      width: 100%;
+      height: 240px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #fff;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-viewport iframe {
+      width: 100%;
+      height: 1500px;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+
+    .tab-card-footer {
+      padding: 7px 10px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .switch-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .switch-row .info h3 {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .switch-row .info p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      transition: width 0.3s ease;
+    }
+
+    .log-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 190px;
+      overflow-y: auto;
+      font-family: ui-monospace, monospace;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 8px;
+    }
+
+    .log-time {
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      transition: transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal pre {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.74rem;
+      overflow-x: auto;
+      color: #a7f3d0;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .nav-btn span {
+        display: none;
+      }
+      .nav-btn {
+        padding: 11px 6px;
+      }
+      .stats-row {
+        gap: 7px;
+      }
+      .input-row {
+        flex-wrap: wrap;
+      }
+      .input-row .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+            <path d="M7 8h4M7 12h10"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>MultiTab Proxy Launcher</h1>
+          <p>HopWeb-ready Multi-Tab, Browser & Proxy Queue</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <div class="pill" id="proxyCountPill"><span class="dot"></span>0 Proxies</div>
+        <div class="pill" id="wakePill"><span class="dot"></span>WakeLock Off</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs-nav" aria-label="Main sections">
+      <button class="nav-btn active" data-view="launcher">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M12 4l8 8-8 8"/></svg>
+        <span>Launcher</span>
+      </button>
+      <button class="nav-btn" data-view="proxies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span>Proxies</span>
+      </button>
+      <button class="nav-btn" data-view="grid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Tabs Grid</span>
+      </button>
+      <button class="nav-btn" data-view="background">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+        <span>Background</span>
+      </button>
+    </nav>
+
+    <!-- LAUNCHER VIEW -->
+    <section class="view active" id="view-launcher">
+      <div class="card">
+        <div class="card-title">
+          <h2>Target Link &amp; Fast Open</h2>
+          <span class="meta">Auto-saves locally</span>
+        </div>
+
+        <label class="field-label" for="targetUrl">Website URL</label>
+        <div class="input-row">
+          <input type="url" id="targetUrl" placeholder="https://example.com" value="https://example.com" />
+          <button class="btn" id="btnPasteUrl" type="button">Paste</button>
+          <button class="btn btn-danger" id="btnClearUrl" type="button">Clear</button>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label class="field-label" for="tabCount">Number of Tabs (1–20)</label>
+            <input type="number" id="tabCount" min="1" max="20" value="4" />
+            <div class="presets" id="tabPresets">
+              <button class="preset-chip" data-tabs="2" type="button">2</button>
+              <button class="preset-chip active" data-tabs="4" type="button">4</button>
+              <button class="preset-chip" data-tabs="6" type="button">6</button>
+              <button class="preset-chip" data-tabs="10" type="button">10</button>
+              <button class="preset-chip" data-tabs="15" type="button">15</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="delayMs">Stagger Delay: <strong id="delayLabel">400 ms</strong></label>
+            <input type="range" id="delayMs" min="0" max="3000" step="100" value="400" style="width:100%; accent-color: var(--cyan); margin-top: 8px;" />
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-dim); margin-top:4px;">
+              <span>Fast (0ms)</span>
+              <span>Safe (1500ms)</span>
+              <span>Slow (3000ms)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label class="field-label" for="refreshSec">Auto-Refresh / Next Tab Interval (sec)</label>
+            <input type="number" id="refreshSec" min="3" max="600" value="15" />
+            <div class="presets" id="refreshPresets">
+              <button class="preset-chip" data-refresh="5" type="button">5s</button>
+              <button class="preset-chip" data-refresh="10" type="button">10s</button>
+              <button class="preset-chip active" data-refresh="15" type="button">15s</button>
+              <button class="preset-chip" data-refresh="30" type="button">30s</button>
+              <button class="preset-chip" data-refresh="60" type="button">60s</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="scrollSpeed">Auto-Scroll Mode &amp; Speed</label>
+            <select id="scrollSpeed">
+              <option value="off">Off</option>
+              <option value="slow">Slow Scroll (40 px/s)</option>
+              <option value="medium" selected>Medium Scroll (85 px/s)</option>
+              <option value="fast">Fast Scroll (160 px/s)</option>
+            </select>
+            <div style="font-size:0.71rem; color:var(--text-dim); margin-top:6px;">
+              Smoothly scrolls the content inside every small tab card automatically (tall viewport mode).
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 6px 12px;">
+          <div class="switch-row" style="padding: 8px 0;">
+            <div class="info">
+              <h3>Auto-Rotate Browser Every Tab</h3>
+              <p>Next browser: <strong id="nextBrowserBadge" style="color: var(--cyan);">Chrome</strong> (auto-switches each launch)</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleAutoRotateBrowser" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="switch-row" style="padding: 8px 0;">
+            <div class="info">
+              <h3>Auto-Refresh &amp; Re-open Next Tab</h3>
+              <p id="autoRefreshHint">Cycles through tabs every 15s automatically.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleAutoRefresh" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" id="btnOpenInApp" type="button">
+            Open in Tabs Grid
+          </button>
+          <button class="btn btn-cyan" id="btnFastExternal" type="button">
+            Fast Open External Tabs
+          </button>
+          <button class="btn" id="btnStartQueue" type="button">
+            Start Background Queue
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Open in Popular Browsers</h2>
+          <span class="meta">Android Intent + Fallback</span>
+        </div>
+        <div class="browser-grid" id="browserGrid"></div>
+        <p style="font-size:0.73rem; color:var(--text-dim); margin-top:10px;">
+          On Android phones, tapping <strong>Open</strong> uses Android <code>intent://</code> links to launch that exact browser if installed. On desktop or restricted WebViews, it opens a standard browser tab.
+        </p>
+      </div>
+    </section>
+
+    <!-- PROXIES VIEW -->
+    <section class="view" id="view-proxies">
+      <div class="notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div>
+          <strong>Important Browser Limit:</strong> Pure HTML/CSS/JS inside HopWeb cannot force real Chrome/WebView tabs to tunnel traffic through a proxy IP. This panel stores, validates, and assigns <strong>1 proxy IP per tab</strong>, and lets you export a ready-to-run <strong>Node.js / Playwright config</strong> to execute real per-tab residential proxy routing on a server or VPS.
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="val" id="statTotalProxies">0</div>
+          <div class="lbl">Saved Proxies</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statTabsMapped">4</div>
+          <div class="lbl">Tabs Planned</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statAssignMode">RR</div>
+          <div class="lbl">Assign Mode</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Bulk Paste Residential / Proxy IPs</h2>
+          <span class="meta">1 per line</span>
+        </div>
+        <textarea id="bulkProxyInput" placeholder="Paste proxy IPs here (one per line):&#10;192.168.10.21:8080&#10;45.120.88.14:3128:user:pass&#10;socks5://user:pass@103.55.12.9:1080"></textarea>
+        <div class="action-bar">
+          <button class="btn btn-primary" id="btnAddBulkProxies" type="button">Add All Proxies</button>
+          <button class="btn" id="btnDedupeProxies" type="button">Remove Duplicates</button>
+          <button class="btn btn-danger" id="btnClearProxies" type="button">Clear All</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Single Residential IP Add &amp; Assignment</h2>
+          <select id="assignMode" style="width:auto; padding:6px 10px; font-size:0.78rem;">
+            <option value="round-robin">Round-Robin</option>
+            <option value="random">Random per Tab</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <input type="text" id="singleProxyInput" placeholder="ip:port or user:pass@ip:port" />
+          <button class="btn btn-cyan" id="btnAddSingleProxy" type="button">Add IP</button>
+        </div>
+
+        <div class="action-bar" style="margin-top:12px;">
+          <button class="btn btn-sm" id="btnExportMapping" type="button">Export Tab→Proxy JSON</button>
+          <button class="btn btn-sm" id="btnShowBackendCode" type="button">View Node.js Proxy Runner</button>
+        </div>
+
+        <div class="proxy-list" id="proxyList"></div>
+      </div>
+    </section>
+
+    <!-- TABS GRID VIEW -->
+    <section class="view" id="view-grid">
+      <div class="card">
+        <div class="card-title">
+          <h2>In-App Multi-Tab Grid</h2>
+          <span class="meta" id="gridMeta">0 active tabs</span>
+        </div>
+        <div class="action-bar" style="margin-top:0; margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" id="btnReloadAllTabs" type="button">Reload All</button>
+          <button class="btn btn-cyan btn-sm" id="btnCopyUserscript" type="button">Copy Page Auto-Scroll Script</button>
+          <button class="btn btn-sm" id="btnToggleGridScroll" type="button">Start Tab Scroll</button>
+          <button class="btn btn-sm" id="btnToggleGridRefresh" type="button">Start Auto-Refresh</button>
+          <button class="btn btn-sm" id="btnAddOneTab" type="button">+ Add Tab</button>
+          <button class="btn btn-danger btn-sm" id="btnCloseAllTabs" type="button">Close All</button>
+        </div>
+        <div id="gridCycleStatus" style="font-size:0.74rem; color:#6ee7b7; margin-bottom:10px; display:none;"></div>
+        <div class="notice notice-info" style="margin-bottom:12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>Some websites block preview frames (<code>X-Frame-Options</code>). If a frame stays blank, tap <strong>External</strong> on that tab card to launch it in Chrome, Firefox, or Brave.</div>
+        </div>
+        <div class="tab-grid" id="tabGrid">
+          <div class="empty-state">Tap <strong>Open in Tabs Grid</strong> from the Launcher to spawn tabs with assigned proxy labels.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BACKGROUND VIEW -->
+    <section class="view" id="view-background">
+      <div class="notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div>
+          <strong>Mobile Screen-Off Note:</strong> Android automatically pauses pure HTML/JS web apps when the screen locks or HopWeb moves to the background. Use <strong>Screen Wake Lock</strong> while running, and <strong>Auto-Resume State</strong> restores your exact queue if closed. For true 24/7 execution with the phone switched off, run the exported Node.js runner on a cloud server/VPS.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Keep-Alive &amp; Queue Controls</h2>
+          <span class="meta" id="queueStatusText">Idle</span>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="queueProgressBar"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-bottom:12px;">
+          <span id="queueProgressLabel">0 / 0 tabs processed</span>
+          <span id="queueTimerLabel">00:00</span>
+        </div>
+
+        <div class="action-bar" style="margin-top:0;">
+          <button class="btn btn-primary" id="btnQueuePlay" type="button">Start / Resume</button>
+          <button class="btn" id="btnQueuePause" type="button">Pause</button>
+          <button class="btn btn-danger" id="btnQueueReset" type="button">Reset Queue</button>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <div class="switch-row">
+            <div class="info">
+              <h3>Keep Screen Awake (Wake Lock API)</h3>
+              <p>Prevents screen timeout while this app stays open in foreground.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleWakeLock" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div class="info">
+              <h3>Auto-Save &amp; Resume Queue</h3>
+              <p>Saves URLs, proxy list, and queue index locally after every step.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleAutoSave" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div class="info">
+              <h3>Loop Queue Continuously</h3>
+              <p>Restarts from Tab 1 automatically once all tabs are processed.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleLoop" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <h2>Activity Log</h2>
+          <button class="btn btn-sm" id="btnClearLog" type="button">Clear Log</button>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Backend Config Modal -->
+  <div class="modal-backdrop" id="backendModal">
+    <div class="modal">
+      <div class="card-title">
+        <h2>Node.js / Playwright Per-Tab Proxy Runner</h2>
+        <button class="btn btn-sm" id="btnCloseModal" type="button">Close</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted);">
+        Copy this script to a PC/VPS (with <code>npm i playwright</code>) to open real headless Chromium tabs using each assigned residential proxy IP 24/7 in the background:
+      </p>
+      <pre id="backendCodePreview"></pre>
+      <div class="action-bar">
+        <button class="btn btn-primary btn-sm" id="btnCopyBackendCode" type="button">Copy Script</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "multitab_proxy_launcher_v1";
+
+      const BROWSERS = [
+        { id: "chrome", name: "Chrome", short: "Cr", color: "#2563eb", pkg: "com.android.chrome" },
+        { id: "firefox", name: "Firefox", short: "Fx", color: "#ea580c", pkg: "org.mozilla.firefox" },
+        { id: "brave", name: "Brave", short: "Br", color: "#dc2626", pkg: "com.brave.browser" },
+        { id: "edge", name: "Edge", short: "Ed", color: "#0891b2", pkg: "com.microsoft.emmx" },
+        { id: "opera", name: "Opera", short: "Op", color: "#e11d48", pkg: "com.opera.browser" }
+      ];
+
+      const state = {
+        url: "https://example.com",
+        tabCount: 4,
+        delayMs: 400,
+        assignMode: "round-robin",
+        selectedBrowser: "chrome",
+        autoRotateBrowser: true,
+        rotateIndex: 0,
+        refreshSec: 15,
+        autoRefresh: false,
+        scrollSpeed: "medium",
+        autoScrolling: false,
+        proxies: [],
+        tabs: [],
+        autoSave: true,
+        loop: false,
+        queue: {
+          running: false,
+          current: 0,
+          total: 0,
+          seconds: 0
+        },
+        logs: []
+      };
+
+      let wakeLockSentinel = null;
+      let queueTimer = null;
+      let clockTimer = null;
+      let toastTimer = null;
+      let refreshTimer = null;
+      let refreshCountdownTimer = null;
+      let refreshCountdown = 0;
+      let refreshTabCursor = 0;
+      let scrollFrame = null;
+      
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+
+      function safeLoad() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === "object") {
+            state.url = saved.url || state.url;
+            state.tabCount = Math.min(20, Math.max(1, Number(saved.tabCount) || 4));
+            state.delayMs = Math.min(3000, Math.max(0, Number(saved.delayMs) || 400));
+            state.assignMode = saved.assignMode === "random" ? "random" : "round-robin";
+            state.selectedBrowser = saved.selectedBrowser || "chrome";
+            state.autoRotateBrowser = saved.autoRotateBrowser !== false;
+            state.rotateIndex = Number(saved.rotateIndex) || 0;
+            state.refreshSec = Math.min(600, Math.max(3, Number(saved.refreshSec) || 15));
+            state.scrollSpeed = ["off", "slow", "medium", "fast"].includes(saved.scrollSpeed) ? saved.scrollSpeed : "medium";
+            state.proxies = Array.isArray(saved.proxies) ? saved.proxies : [];
+            state.autoSave = saved.autoSave !== false;
+            state.loop = Boolean(saved.loop);
+            if (saved.queue && typeof saved.queue === "object") {
+              state.queue.current = Number(saved.queue.current) || 0;
+              state.queue.total = Number(saved.queue.total) || 0;
+              state.queue.seconds = Number(saved.queue.seconds) || 0;
+            }
+          }
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function safeSave() {
+        if (!state.autoSave) return;
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              url: state.url,
+              tabCount: state.tabCount,
+              delayMs: state.delayMs,
+              assignMode: state.assignMode,
+              selectedBrowser: state.selectedBrowser,
+              autoRotateBrowser: state.autoRotateBrowser,
+              rotateIndex: state.rotateIndex,
+              refreshSec: state.refreshSec,
+              scrollSpeed: state.scrollSpeed,
+              proxies: state.proxies,
+              autoSave: state.autoSave,
+              loop: state.loop,
+              queue: {
+                current: state.queue.current,
+                total: state.queue.total,
+                seconds: state.queue.seconds
+              }
+            })
+          );
+        } catch (err) {
+          // ignore storage errors
+        }
+      }
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function addLog(msg) {
+        const now = new Date();
+        const t = now.toTimeString().slice(0, 8);
+        state.logs.unshift({ t, msg });
+        if (state.logs.length > 60) state.logs.pop();
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const box = $("logBox");
+        if (!state.logs.length) {
+          box.innerHTML = `<div style="color:var(--text-dim);">No activity yet.</div>`;
+          return;
+        }
+        box.innerHTML = state.logs
+          .map((l) => `<div class="log-entry"><span class="log-time">[${escapeHtml(l.t)}]</span><span>${escapeHtml(l.msg)}</span></div>`)
+          .join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normalizeUrl(input) {
+        let u = (input || "").trim();
+        if (!u) return "";
+        if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+        try {
+          return new URL(u).href;
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function buildAndroidIntent(url, pkg) {
+        try {
+          const parsed = new URL(url);
+          const scheme = parsed.protocol.replace(":", "");
+          const path = parsed.host + parsed.pathname + parsed.search + parsed.hash;
+          return `intent://${path}#Intent;scheme=${scheme};package=${pkg};end`;
+        } catch (e) {
+          return url;
+        }
+      }
+
+      function isAndroidDevice() {
+        return /Android/i.test(navigator.userAgent || "");
+      }
+
+      function openInBrowser(url, browserObj) {
+        const valid = normalizeUrl(url);
+        if (!valid) {
+          showToast("Please enter a valid URL first");
+          return;
+        }
+        state.url = valid;
+        $("targetUrl").value = valid;
+        safeSave();
+
+        if (isAndroidDevice()) {
+          const intentUrl = buildAndroidIntent(valid, browserObj.pkg);
+          const a = document.createElement("a");
+          a.href = intentUrl;
+          a.rel = "noopener noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          addLog(`Triggered ${browserObj.name} intent for ${valid}`);
+          showToast(`Opening in ${browserObj.name}...`);
+        } else {
+          window.open(valid, "_blank", "noopener,noreferrer");
+          addLog(`Opened ${valid} in new tab (${browserObj.name} fallback)`);
+          showToast(`Opened tab (Android intent works on phone)`);
+        }
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (e) {
+          showToast("Copy failed on this browser");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function assignProxyForTab(index) {
+        if (!state.proxies.length) return "Direct (No proxy)";
+        if (state.assignMode === "random") {
+          return state.proxies[Math.floor(Math.random() * state.proxies.length)];
+        }
+        return state.proxies[index % state.proxies.length];
+      }
+
+      function parseProxiesFromText(text) {
+        return text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line.length >= 5 && !line.startsWith("#"));
+      }
+
+      function switchView(viewName) {
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === viewName);
+        });
+        document.querySelectorAll(".view").forEach((v) => {
+          v.classList.toggle("active", v.id === `view-${viewName}`);
+        });
+      }
+
+      function renderBrowsers() {
+        const grid = $("browserGrid");
+        grid.innerHTML = BROWSERS.map((b) => {
+          const selected = state.selectedBrowser === b.id ? "selected" : "";
+          return `
+            <div class="browser-card ${selected}" data-browser-card="${b.id}">
+              <div class="browser-head">
+                <div class="browser-badge" style="background:${b.color};">${b.short}</div>
+                <div style="min-width:0;">
+                  <div class="browser-name">${b.name}</div>
+                  <div class="browser-pkg">${b.pkg}</div>
+                </div>
+              </div>
+              <div class="browser-actions">
+                <button class="btn btn-primary btn-sm" style="flex:1;" data-launch-browser="${b.id}" type="button">Open</button>
+                <button class="btn btn-sm" data-copy-intent="${b.id}" type="button">Copy Link</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-launch-browser]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const b = BROWSERS.find((x) => x.id === btn.dataset.launchBrowser);
+            if (!b) return;
+            state.selectedBrowser = b.id;
+            safeSave();
+            renderBrowsers();
+            openInBrowser($("targetUrl").value, b);
+          });
+        });
+
+        grid.querySelectorAll("[data-copy-intent]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const b = BROWSERS.find((x) => x.id === btn.dataset.copyIntent);
+            const valid = normalizeUrl($("targetUrl").value);
+            if (!b || !valid) {
+              showToast("Enter a valid URL first");
+              return;
+            }
+            copyText(buildAndroidIntent(valid, b.pkg), `${b.name} intent URL copied`);
+          });
+        });
+      }
+
+      function renderProxies() {
+        $("statTotalProxies").textContent = String(state.proxies.length);
+        $("statTabsMapped").textContent = String(state.tabCount);
+        $("statAssignMode").textContent = state.assignMode === "random" ? "RND" : "RR";
+        $("assignMode").value = state.assignMode;
+
+        const pill = $("proxyCountPill");
+        pill.innerHTML = `<span class="dot"></span>${state.proxies.length} ${state.proxies.length === 1 ? "Proxy" : "Proxies"}`;
+        pill.classList.toggle("active", state.proxies.length > 0);
+
+        const list = $("proxyList");
+        if (!state.proxies.length) {
+          list.innerHTML = `<div class="empty-state" style="padding:18px;">No proxies added yet. Paste residential or HTTP/SOCKS5 proxies above.</div>`;
+          return;
+        }
+
+        list.innerHTML = state.proxies
+          .map((p, idx) => {
+            const assignedTab = (idx % state.tabCount) + 1;
+            return `
+              <div class="proxy-item">
+                <div class="left">
+                  <span class="proxy-idx">#${idx + 1}</span>
+                  <span class="proxy-addr" title="${escapeHtml(p)}">${escapeHtml(p)}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span class="proxy-tag">Tab ${assignedTab}</span>
+                  <button class="btn btn-danger btn-sm" data-del-proxy="${idx}" type="button" style="padding:4px 8px;">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        list.querySelectorAll("[data-del-proxy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.delProxy);
+            state.proxies.splice(idx, 1);
+            safeSave();
+            renderProxies();
+            showToast("Proxy removed");
+          });
+        });
+      }
+
+      function buildTabsInGrid() {
+        const valid = normalizeUrl($("targetUrl").value);
+        if (!valid) {
+          showToast("Please enter a valid URL");
+          return;
+        }
+        state.url = valid;
+        $("targetUrl").value = valid;
+        state.tabs = Array.from({ length: state.tabCount }, (_, i) => ({
+          id: i + 1,
+          url: valid,
+          proxy: assignProxyForTab(i),
+          ts: Date.now()
+        }));
+        safeSave();
+        renderTabGrid();
+        switchView("grid");
+        addLog(`Spawned ${state.tabs.length} tabs in grid for ${valid}`);
+        showToast(`${state.tabs.length} tabs loaded in grid`);
+        if (state.scrollSpeed !== "off") {
+          setTimeout(() => startAutoScroll(), 600);
+        }
+      }
+
+      function renderTabGrid() {
+        const grid = $("tabGrid");
+        $("gridMeta").textContent = `${state.tabs.length} active tabs`;
+        if (!state.tabs.length) {
+          grid.innerHTML = `<div class="empty-state">Tap <strong>Open in Tabs Grid</strong> from the Launcher to spawn tabs with assigned proxy labels.</div>`;
+          return;
+        }
+
+        grid.innerHTML = state.tabs
+          .map((tab) => {
+            return `
+              <div class="tab-card" data-tab-card="${tab.id}">
+                <div class="tab-card-header">
+                  <div class="tab-card-title">
+                    <span class="proxy-idx">Tab ${tab.id}</span>
+                    <span class="tab-card-proxy" title="${escapeHtml(tab.proxy)}">${escapeHtml(tab.proxy)}</span>
+                  </div>
+                  <div style="display:flex; gap:4px;">
+                    <button class="btn btn-sm" data-reload-tab="${tab.id}" type="button" style="padding:3px 7px;">↻</button>
+                    <button class="btn btn-sm" data-ext-tab="${tab.id}" type="button" style="padding:3px 7px;">↗</button>
+                    <button class="btn btn-danger btn-sm" data-close-tab="${tab.id}" type="button" style="padding:3px 7px;">✕</button>
+                  </div>
+                </div>
+                <div class="tab-viewport" data-viewport="${tab.id}">
+                  <iframe src="${escapeHtml(tab.url)}" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+                </div>
+                <div class="tab-card-footer">
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(tab.url)}</span>
+                  <span>Ready</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-reload-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.reloadTab);
+            const card = grid.querySelector(`[data-tab-card="${id}"] iframe`);
+            const tab = state.tabs.find((t) => t.id === id);
+            if (card && tab) {
+              card.src = tab.url;
+              showToast(`Reloaded Tab ${id}`);
+            }
+          });
+        });
+
+        grid.querySelectorAll("[data-ext-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.extTab);
+            const tab = state.tabs.find((t) => t.id === id);
+            const browserObj = BROWSERS.find((b) => b.id === state.selectedBrowser) || BROWSERS[0];
+            if (tab) openInBrowser(tab.url, browserObj);
+          });
+        });
+
+        grid.querySelectorAll("[data-close-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.closeTab);
+            state.tabs = state.tabs.filter((t) => t.id !== id);
+            renderTabGrid();
+          });
+        });
+      }
+
+      function getNextBrowser(advance) {
+        if (!state.autoRotateBrowser) {
+          return BROWSERS.find((b) => b.id === state.selectedBrowser) || BROWSERS[0];
+        }
+        const b = BROWSERS[state.rotateIndex % BROWSERS.length];
+        if (advance) {
+          state.rotateIndex = (state.rotateIndex + 1) % BROWSERS.length;
+          state.selectedBrowser = b.id;
+          safeSave();
+        }
+        updateNextBrowserBadge();
+        return b;
+      }
+
+      function updateNextBrowserBadge() {
+        const badge = $("nextBrowserBadge");
+        if (!badge) return;
+        const b = state.autoRotateBrowser
+          ? BROWSERS[state.rotateIndex % BROWSERS.length]
+          : (BROWSERS.find((x) => x.id === state.selectedBrowser) || BROWSERS[0]);
+        badge.textContent = b.name;
+      }
+
+      function getScrollPxPerSec() {
+        if (state.scrollSpeed === "slow") return 40;
+        if (state.scrollSpeed === "medium") return 85;
+        if (state.scrollSpeed === "fast") return 160;
+        return 0;
+      }
+
+      const viewportDirs = new Map();
+
+      function startAutoScroll() {
+        if (state.scrollSpeed === "off") {
+          showToast("Select a scroll speed first");
+          return;
+        }
+        stopAutoScroll();
+        state.autoScrolling = true;
+        $("btnToggleGridScroll").textContent = "Stop Tab Scroll";
+        addLog(`Inside-tab auto-scroll started (${state.scrollSpeed})`);
+        showToast("Auto-scrolling inside all open tabs");
+        let lastTime = performance.now();
+
+        const step = (now) => {
+          if (!state.autoScrolling) return;
+          const dt = Math.min(0.1, (now - lastTime) / 1000);
+          lastTime = now;
+          const viewports = document.querySelectorAll(".tab-viewport");
+          viewports.forEach((vp) => {
+            const id = vp.dataset.viewport || "0";
+            let dir = viewportDirs.get(id) ?? 1;
+            const maxScroll = Math.max(0, vp.scrollHeight - vp.clientHeight);
+            if (maxScroll > 10) {
+              vp.scrollTop += getScrollPxPerSec() * dt * dir;
+              if (vp.scrollTop >= maxScroll - 2) dir = -1;
+              if (vp.scrollTop <= 1) dir = 1;
+              viewportDirs.set(id, dir);
+            }
+          });
+          scrollFrame = requestAnimationFrame(step);
+        };
+        scrollFrame = requestAnimationFrame(step);
+      }
+
+      function stopAutoScroll() {
+        state.autoScrolling = false;
+        if (scrollFrame) cancelAnimationFrame(scrollFrame);
+        scrollFrame = null;
+        const btn = $("btnToggleGridScroll");
+        if (btn) btn.textContent = "Start Tab Scroll";
+      }
+
+      function updateCycleStatus() {
+        const el = $("gridCycleStatus");
+        if (!el) return;
+        if (state.autoRefresh) {
+          el.style.display = "block";
+          const nextBrowser = getNextBrowser(false);
+          el.textContent = `Auto-Refresh ON • Next tab refresh/open in ${refreshCountdown}s • Next Browser: ${nextBrowser.name}`;
+        } else {
+          el.style.display = "none";
+        }
+      }
+
+      function startAutoRefresh() {
+        stopAutoRefresh();
+        state.autoRefresh = true;
+        $("toggleAutoRefresh").checked = true;
+        $("btnToggleGridRefresh").textContent = "Stop Auto-Refresh";
+        refreshCountdown = state.refreshSec;
+        updateCycleStatus();
+        addLog(`Auto-refresh started (every ${state.refreshSec}s)`);
+        showToast(`Auto-refresh every ${state.refreshSec}s`);
+
+        refreshCountdownTimer = setInterval(() => {
+          if (!state.autoRefresh) return;
+          refreshCountdown -= 1;
+          if (refreshCountdown <= 0) {
+            refreshCountdown = state.refreshSec;
+            cycleNextTab();
+          }
+          updateCycleStatus();
+        }, 1000);
+      }
+
+      function stopAutoRefresh() {
+        state.autoRefresh = false;
+        clearInterval(refreshTimer);
+        clearInterval(refreshCountdownTimer);
+        refreshTimer = null;
+        refreshCountdownTimer = null;
+        const tgl = $("toggleAutoRefresh");
+        if (tgl) tgl.checked = false;
+        const btn = $("btnToggleGridRefresh");
+        if (btn) btn.textContent = "Start Auto-Refresh";
+        updateCycleStatus();
+      }
+
+      function cycleNextTab() {
+        if (!state.tabs.length) {
+          buildTabsInGrid();
+          return;
+        }
+        const tab = state.tabs[refreshTabCursor % state.tabs.length];
+        refreshTabCursor = (refreshTabCursor + 1) % state.tabs.length;
+        const nextBrowser = getNextBrowser(true);
+        const frame = document.querySelector(`[data-tab-card="${tab.id}"] iframe`);
+        if (frame) {
+          frame.src = tab.url;
+        }
+        addLog(`Auto-refreshed Tab ${tab.id} • Rotated browser → ${nextBrowser.name} | Proxy: ${tab.proxy}`);
+        renderBrowsers();
+      }
+
+      function fastOpenExternalTabs() {
+        const valid = normalizeUrl($("targetUrl").value);
+        if (!valid) {
+          showToast("Please enter a valid URL");
+          return;
+        }
+        state.url = valid;
+        safeSave();
+
+        let count = 0;
+        const total = state.tabCount;
+        const delay = Math.max(50, state.delayMs);
+        addLog(`Starting fast external open (${total} tabs, ${delay}ms delay)`);
+
+        const openNext = () => {
+          if (count >= total) {
+            showToast(`Finished triggering ${total} external tabs`);
+            return;
+          }
+          count++;
+          const proxy = assignProxyForTab(count - 1);
+          const b = getNextBrowser(true);
+          if (isAndroidDevice()) {
+            openInBrowser(valid, b);
+          } else {
+            window.open(valid, "_blank", "noopener,noreferrer");
+          }
+          addLog(`External Tab ${count}/${total} → ${b.name} | Proxy: ${proxy}`);
+          renderBrowsers();
+          if (count < total) setTimeout(openNext, delay);
+        };
+        openNext();
+      }
+
+      function formatDuration(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function updateQueueUI() {
+        const total = state.queue.total || state.tabCount;
+        const cur = state.queue.current;
+        const pct = total > 0 ? Math.min(100, Math.round((cur / total) * 100)) : 0;
+        $("queueProgressBar").style.width = `${pct}%`;
+        $("queueProgressLabel").textContent = `${cur} / ${total} tabs processed`;
+        $("queueTimerLabel").textContent = formatDuration(state.queue.seconds);
+        $("queueStatusText").textContent = state.queue.running ? "Running" : (cur >= total && total > 0 ? "Completed" : "Idle / Paused");
+      }
+
+      function startQueue() {
+        const valid = normalizeUrl($("targetUrl").value);
+        if (!valid) {
+          showToast("Please enter a valid URL first");
+          return;
+        }
+        state.url = valid;
+        if (!state.queue.total || state.queue.current >= state.queue.total) {
+          state.queue.current = 0;
+          state.queue.total = state.tabCount;
+        }
+        state.queue.running = true;
+        updateQueueUI();
+        switchView("background");
+        addLog(`Queue started (${state.queue.total} tabs, delay ${state.delayMs}ms)`);
+
+        clearInterval(clockTimer);
+        clockTimer = setInterval(() => {
+          if (state.queue.running) {
+            state.queue.seconds += 1;
+            updateQueueUI();
+            safeSave();
+          }
+        }, 1000);
+
+        clearInterval(queueTimer);
+        const stepMs = Math.max(350, state.delayMs);
+        queueTimer = setInterval(() => {
+          if (!state.queue.running) return;
+          if (state.queue.current >= state.queue.total) {
+            if (state.loop) {
+              state.queue.current = 0;
+              addLog("Loop enabled: restarting queue from Tab 1");
+            } else {
+              pauseQueue();
+              addLog("Queue finished all tabs");
+              showToast("Queue completed");
+              return;
+            }
+          }
+          state.queue.current += 1;
+          const idx = state.queue.current - 1;
+          const proxy = assignProxyForTab(idx);
+          const b = getNextBrowser(true);
+          addLog(`Processed Tab ${state.queue.current}/${state.queue.total} → ${b.name} | Proxy: ${proxy}`);
+          renderBrowsers();
+          updateQueueUI();
+          safeSave();
+        }, stepMs);
+      }
+
+      function pauseQueue() {
+        state.queue.running = false;
+        clearInterval(queueTimer);
+        clearInterval(clockTimer);
+        updateQueueUI();
+        safeSave();
+      }
+
+      function resetQueue() {
+        pauseQueue();
+        state.queue.current = 0;
+        state.queue.total = state.tabCount;
+        state.queue.seconds = 0;
+        updateQueueUI();
+        addLog("Queue reset");
+        showToast("Queue reset");
+      }
+
+      async function setWakeLock(enabled) {
+        const pill = $("wakePill");
+        if (!("wakeLock" in navigator)) {
+          $("toggleWakeLock").checked = false;
+          showToast("Wake Lock not supported in this WebView");
+          return;
+        }
+        try {
+          if (enabled) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+            pill.innerHTML = `<span class="dot"></span>WakeLock On`;
+            pill.classList.add("active");
+            addLog("Screen Wake Lock enabled");
+            showToast("Screen will stay awake");
+            wakeLockSentinel.addEventListener("release", () => {
+              pill.innerHTML = `<span class="dot"></span>WakeLock Off`;
+              pill.classList.remove("active");
+              $("toggleWakeLock").checked = false;
+            });
+          } else if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+            pill.innerHTML = `<span class="dot"></span>WakeLock Off`;
+            pill.classList.remove("active");
+            addLog("Screen Wake Lock disabled");
+          }
+        } catch (err) {
+          $("toggleWakeLock").checked = false;
+          showToast("Could not enable Wake Lock here");
+        }
+      }
+
+      function generateBackendScript() {
+        const valid = normalizeUrl($("targetUrl").value) || "https://example.com";
+        const mapping = Array.from({ length: state.tabCount }, (_, i) => ({
+          tab: i + 1,
+          url: valid,
+          proxy: state.proxies.length ? assignProxyForTab(i) : null
+        }));
+
+        return `// Save as runner.js | Install: npm i playwright
+// Run 24/7 in background: nohup node runner.js &
+const { chromium } = require('playwright');
+
+const TASKS = ${JSON.stringify(mapping, null, 2)};
+
+function parseProxy(raw) {
+  if (!raw) return undefined;
+  const parts = raw.split(':');
+  if (raw.includes('://')) return { server: raw };
+  if (parts.length === 4) {
+    return { server: \`http://\${parts[0]}:\${parts[1]}\`, username: parts[2], password: parts[3] };
+  }
+  return { server: \`http://\${raw}\` };
+}
+
+(async () => {
+  for (const task of TASKS) {
+    const browser = await chromium.launch({ headless: true, proxy: parseProxy(task.proxy) });
+    const page = await browser.newPage();
+    console.log(\`[Tab \${task.tab}] Opening \${task.url} via \${task.proxy || 'direct'}\`);
+    await page.goto(task.url, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(console.error);
+    // Auto-scroll inside each opened tab
+    await page.evaluate(async () => {
+      for (let i = 0; i < 6; i++) {
+        window.scrollBy(0, 350);
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    });
+    // Wait before refreshing/opening next tab
+    await new Promise((r) => setTimeout(r, ${state.refreshSec * 1000}));
+    await page.reload({ waitUntil: 'domcontentloaded' }).catch(console.error);
+    // await browser.close();
+  }
+})();`;
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchView(btn.dataset.view));
+        });
+
+        $("targetUrl").addEventListener("input", (e) => {
+          state.url = e.target.value;
+          safeSave();
+        });
+
+        $("btnPasteUrl").addEventListener("click", async () => {
+          try {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+              $("targetUrl").value = text.trim();
+              state.url = text.trim();
+              safeSave();
+              showToast("URL pasted");
+            }
+          } catch (e) {
+            showToast("Long-press input box to paste");
+          }
+        });
+
+        $("btnClearUrl").addEventListener("click", () => {
+          $("targetUrl").value = "";
+          state.url = "";
+          safeSave();
+        });
+
+        $("tabCount").addEventListener("input", (e) => {
+          const val = Math.min(20, Math.max(1, Number(e.target.value) || 1));
+          state.tabCount = val;
+          document.querySelectorAll(".preset-chip").forEach((c) => {
+            c.classList.toggle("active", Number(c.dataset.tabs) === val);
+          });
+          renderProxies();
+          updateQueueUI();
+          safeSave();
+        });
+
+        document.querySelectorAll(".preset-chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const val = Number(chip.dataset.tabs);
+            state.tabCount = val;
+            $("tabCount").value = val;
+            document.querySelectorAll(".preset-chip").forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            renderProxies();
+            updateQueueUI();
+            safeSave();
+          });
+        });
+
+        $("delayMs").addEventListener("input", (e) => {
+          state.delayMs = Number(e.target.value);
+          $("delayLabel").textContent = `${state.delayMs} ms`;
+          safeSave();
+        });
+
+        $("btnOpenInApp").addEventListener("click", buildTabsInGrid);
+        $("btnFastExternal").addEventListener("click", fastOpenExternalTabs);
+        $("btnStartQueue").addEventListener("click", startQueue);
+
+        $("btnAddBulkProxies").addEventListener("click", () => {
+          const parsed = parseProxiesFromText($("bulkProxyInput").value);
+          if (!parsed.length) {
+            showToast("Paste at least one proxy IP");
+            return;
+          }
+          state.proxies.push(...parsed);
+          $("bulkProxyInput").value = "";
+          safeSave();
+          renderProxies();
+          addLog(`Added ${parsed.length} proxies to pool`);
+          showToast(`Added ${parsed.length} proxies`);
+        });
+
+        $("btnAddSingleProxy").addEventListener("click", () => {
+          const val = $("singleProxyInput").value.trim();
+          if (val.length < 5) {
+            showToast("Enter a valid ip:port");
+            return;
+          }
+          state.proxies.push(val);
+          $("singleProxyInput").value = "";
+          safeSave();
+          renderProxies();
+          addLog(`Added proxy: ${val}`);
+          showToast("Proxy IP added");
+        });
+
+        $("btnDedupeProxies").addEventListener("click", () => {
+          const before = state.proxies.length;
+          state.proxies = [...new Set(state.proxies)];
+          const removed = before - state.proxies.length;
+          safeSave();
+          renderProxies();
+          showToast(removed > 0 ? `Removed ${removed} duplicates` : "No duplicates found");
+        });
+
+        $("btnClearProxies").addEventListener("click", () => {
+          state.proxies = [];
+          safeSave();
+          renderProxies();
+          addLog("Cleared all proxies");
+          showToast("Proxy list cleared");
+        });
+
+        $("assignMode").addEventListener("change", (e) => {
+          state.assignMode = e.target.value;
+          safeSave();
+          renderProxies();
+          showToast(`Assignment mode: ${state.assignMode}`);
+        });
+
+        $("btnExportMapping").addEventListener("click", () => {
+          const valid = normalizeUrl($("targetUrl").value) || "https://example.com";
+          const mapping = Array.from({ length: state.tabCount }, (_, i) => ({
+            tab: i + 1,
+            url: valid,
+            proxy: assignProxyForTab(i)
+          }));
+          copyText(JSON.stringify(mapping, null, 2), "Tab→Proxy JSON copied!");
+        });
+
+        $("btnShowBackendCode").addEventListener("click", () => {
+          $("backendCodePreview").textContent = generateBackendScript();
+          $("backendModal").classList.add("open");
+        });
+
+        $("btnCloseModal").addEventListener("click", () => {
+          $("backendModal").classList.remove("open");
+        });
+
+        $("backendModal").addEventListener("click", (e) => {
+          if (e.target === $("backendModal")) $("backendModal").classList.remove("open");
+        });
+
+        $("btnCopyBackendCode").addEventListener("click", () => {
+          copyText($("backendCodePreview").textContent, "Node.js runner script copied!");
+        });
+
+        $("btnCopyUserscript").addEventListener("click", () => {
+          const px = getScrollPxPerSec() || 85;
+          const stepPx = Math.max(20, Math.round(px / 2));
+          const script = `// ==UserScript==
+// @name         Real Page Auto-Scroll & Refresh
+// @match        *://*/*
+// @grant        none
+// ==/UserScript==
+(function() {
+  'use strict';
+  let dir = 1;
+  setInterval(() => {
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollBy({ top: ${stepPx} * dir, behavior: 'smooth' });
+    if (window.scrollY >= maxY - 10) dir = -1;
+    if (window.scrollY <= 5) dir = 1;
+  }, 500);
+  setTimeout(() => location.reload(), ${state.refreshSec * 1000});
+})();`;
+          copyText(script, "Page Auto-Scroll Userscript copied! (Use in Kiwi/Firefox Tampermonkey)");
+        });
+
+        $("btnReloadAllTabs").addEventListener("click", () => {
+          document.querySelectorAll("#tabGrid iframe").forEach((f) => {
+            f.src = f.src;
+          });
+          showToast("Reloading all tabs...");
+        });
+
+        $("btnAddOneTab").addEventListener("click", () => {
+          const valid = normalizeUrl($("targetUrl").value);
+          if (!valid) {
+            showToast("Enter a valid URL first");
+            return;
+          }
+          const nextId = state.tabs.length ? Math.max(...state.tabs.map((t) => t.id)) + 1 : 1;
+          state.tabs.push({
+            id: nextId,
+            url: valid,
+            proxy: assignProxyForTab(state.tabs.length),
+            ts: Date.now()
+          });
+          renderTabGrid();
+          showToast(`Added Tab ${nextId}`);
+        });
+
+        $("btnCloseAllTabs").addEventListener("click", () => {
+          state.tabs = [];
+          renderTabGrid();
+          showToast("All in-app tabs closed");
+        });
+
+        $("btnQueuePlay").addEventListener("click", startQueue);
+        $("btnQueuePause").addEventListener("click", pauseQueue);
+        $("btnQueueReset").addEventListener("click", resetQueue);
+
+        $("toggleWakeLock").addEventListener("change", (e) => setWakeLock(e.target.checked));
+        $("toggleAutoSave").addEventListener("change", (e) => {
+          state.autoSave = e.target.checked;
+          if (state.autoSave) safeSave();
+        });
+        $("toggleLoop").addEventListener("change", (e) => {
+          state.loop = e.target.checked;
+          safeSave();
+        });
+
+        $("refreshSec").addEventListener("input", (e) => {
+          const val = Math.min(600, Math.max(3, Number(e.target.value) || 15));
+          state.refreshSec = val;
+          $("autoRefreshHint").textContent = `Cycles through tabs every ${val}s automatically.`;
+          document.querySelectorAll("[data-refresh]").forEach((c) => {
+            c.classList.toggle("active", Number(c.dataset.refresh) === val);
+          });
+          if (state.autoRefresh) refreshCountdown = Math.min(refreshCountdown, val);
+          updateCycleStatus();
+          safeSave();
+        });
+
+        document.querySelectorAll("[data-refresh]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const val = Number(chip.dataset.refresh);
+            state.refreshSec = val;
+            $("refreshSec").value = val;
+            $("autoRefreshHint").textContent = `Cycles through tabs every ${val}s automatically.`;
+            document.querySelectorAll("[data-refresh]").forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            if (state.autoRefresh) refreshCountdown = val;
+            updateCycleStatus();
+            safeSave();
+          });
+        });
+
+        $("scrollSpeed").addEventListener("change", (e) => {
+          state.scrollSpeed = e.target.value;
+          safeSave();
+          if (state.scrollSpeed === "off") stopAutoScroll();
+          else if (state.autoScrolling) startAutoScroll();
+        });
+
+        $("toggleAutoRotateBrowser").addEventListener("change", (e) => {
+          state.autoRotateBrowser = e.target.checked;
+          updateNextBrowserBadge();
+          safeSave();
+          showToast(state.autoRotateBrowser ? "Auto browser rotation ON" : "Fixed browser selected");
+        });
+
+        $("toggleAutoRefresh").addEventListener("change", (e) => {
+          if (e.target.checked) startAutoRefresh();
+          else stopAutoRefresh();
+        });
+
+        $("btnToggleGridScroll").addEventListener("click", () => {
+          if (state.autoScrolling) stopAutoScroll();
+          else startAutoScroll();
+        });
+
+        $("btnToggleGridRefresh").addEventListener("click", () => {
+          if (state.autoRefresh) stopAutoRefresh();
+          else startAutoRefresh();
+        });
+
+        $("btnClearLog").addEventListener("click", () => {
+          state.logs = [];
+          renderLogs();
+        });
+      }
+
+      function init() {
+        safeLoad();
+        $("targetUrl").value = state.url;
+        $("tabCount").value = state.tabCount;
+        $("delayMs").value = state.delayMs;
+        $("delayLabel").textContent = `${state.delayMs} ms`;
+        $("toggleAutoSave").checked = state.autoSave;
+        $("toggleLoop").checked = state.loop;
+        document.querySelectorAll(".preset-chip").forEach((c) => {
+          c.classList.toggle("active", Number(c.dataset.tabs) === state.tabCount);
+        });
+
+        $("refreshSec").value = state.refreshSec;
+        $("autoRefreshHint").textContent = `Cycles through tabs every ${state.refreshSec}s automatically.`;
+        document.querySelectorAll("[data-refresh]").forEach((c) => {
+          c.classList.toggle("active", Number(c.dataset.refresh) === state.refreshSec);
+        });
+        $("scrollSpeed").value = state.scrollSpeed;
+        $("toggleAutoRotateBrowser").checked = state.autoRotateBrowser;
+        updateNextBrowserBadge();
+
+        renderBrowsers();
+        renderProxies();
+        renderTabGrid();
+        updateQueueUI();
+        renderLogs();
+        bindEvents();
+        addLog("MultiTab Proxy Launcher ready for HopWeb");
+      }
+
+      init();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const hasBackend = /^https?:$/i.test(location.protocol);
+      if (!hasBackend) return;
+
+      async function syncToBackend(action) {
+        const payload = {
+          url: document.getElementById("targetUrl")?.value || "https://example.com",
+          tabCount: Number(document.getElementById("tabCount")?.value) || 4,
+          refreshSec: Number(document.getElementById("refreshSec")?.value) || 15,
+          scrollSpeed: document.getElementById("scrollSpeed")?.value || "medium",
+          rotateBrowsers: Boolean(document.getElementById("toggleAutoRotateBrowser")?.checked),
+          loop: Boolean(document.getElementById("toggleLoop")?.checked),
+          proxies: (() => {
+            try {
+              const saved = JSON.parse(localStorage.getItem("multitab_proxy_launcher_v1") || "{}");
+              return Array.isArray(saved.proxies) ? saved.proxies : [];
+            } catch (e) {
+              return [];
+            }
+          })()
+        };
+
+        try {
+          if (action === "start") {
+            const res = await fetch("/api/start", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              const statusEl = document.getElementById("queueStatusText");
+              if (statusEl) statusEl.textContent = "Backend 24/7 Running";
+            }
+          } else if (action === "stop") {
+            await fetch("/api/stop", { method: "POST" });
+            const statusEl = document.getElementById("queueStatusText");
+            if (statusEl) statusEl.textContent = "Backend Stopped";
+          }
+        } catch (err) {
+          // Running standalone (e.g. HopWeb) without Node.js backend
+        }
+      }
+
+      document.getElementById("btnStartQueue")?.addEventListener("click", () => syncToBackend("start"));
+      document.getElementById("btnQueuePlay")?.addEventListener("click", () => syncToBackend("start"));
+      document.getElementById("btnQueuePause")?.addEventListener("click", () => syncToBackend("stop"));
+      document.getElementById("btnQueueReset")?.addEventListener("click", () => syncToBackend("stop"));
+
+      async function pollBackend() {
+        try {
+          const r = await fetch("/api/status");
+          if (!r.ok) return;
+          const data = await r.json();
+          const statusEl = document.getElementById("queueStatusText");
+          if (statusEl) {
+            statusEl.textContent = data.running
+              ? "Backend 24/7 ON (Cycles: " + data.activeRuns + ")"
+              : "Backend Idle";
+          }
+          const logBox = document.getElementById("logBox");
+          if (logBox && Array.isArray(data.logs) && data.logs.length) {
+            logBox.innerHTML = data.logs
+              .slice(0, 50)
+              .map((line) => '<div class="log-entry"><span>' + line.replace(/</g, "&lt;") + "</span></div>")
+              .join("");
+          }
+        } catch (e) {
+          // Ignore when offline/HopWeb standalone
+        }
+      }
+
+      setInterval(pollBackend, 3000);
+      pollBackend();
+    })();
+  </script>
+</body>
+</html>

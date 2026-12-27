@@ -1,0 +1,13 @@
+{
+  "name": "multitab-proxy-backend",
+  "version": "1.0.0",
+  "description": "24/7 Backend Multi-Tab Runner with Per-Tab Residential Proxy, Auto-Scroll, Auto-Refresh & Browser Rotation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "playwright": "^1.48.2"
+  }
+}
