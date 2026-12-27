@@ -5,7 +5,9 @@ const { chromium, firefox, webkit } = require("playwright");
 const app = express();
 app.use(express.json({ limit: "2mb" }));
 // Serve your exact MultiTab Proxy Launcher UI at "/"
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
+app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+
 
 const PORT = process.env.PORT || 3000;
 
